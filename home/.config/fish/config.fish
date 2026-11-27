@@ -156,6 +156,10 @@ for i in /data/out/debug/bin/*
   alias my(string split -r -m1 / $i)[2] $i
   alias rr(string split -r -m1 / $i)[2] "rr record $i"
 end
+for i in /data/out/debug2/bin/*
+  alias my2(string split -r -m1 / $i)[2] $i
+  alias rr2(string split -r -m1 / $i)[2] "rr record $i"
+end
 alias myob=/data/out/debug/bin/llvm-objdump
 alias mylit=/data/out/debug/bin/llvm-lit
 alias rrob="rr record /tmp/Debug/bin/llvm-objdump"

@@ -12,6 +12,12 @@ if [[ $(git log -1 --pretty=%B) =~ 'WIP|DO NOT|Claude-Session:' ]]; then
 fi
 
 git pull --rebase origin main || exit 1
+count=$(git rev-list --count origin/main..HEAD) || exit 1
+if (( count > 1 )); then
+  echo "$count commits relative to origin/main, dont push"
+  git log --oneline origin/main..HEAD
+  exit 1
+fi
 LLVM_GITHUB_TOKEN=$(gh auth token) python llvm/utils/git-llvm-push --upstream-remote origin --remote maskray $merge_opts
 #git push origin HEAD:main && git fetch origin main:main && git switch main || exit 1
 #[[ $branch != main ]] && git branch -D $branch

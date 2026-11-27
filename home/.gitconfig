@@ -89,6 +89,8 @@
   old = red bold
   new = green bold
   frag = magenta bold
+[commit]
+	cleanup = scissors
 [diff]
   mnemonicprefix = true
   tool = nvim
@@ -143,8 +145,6 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
-[cleanup]
-	scissors = true
 [feature]
 	manyFiles = true
 [protocol]

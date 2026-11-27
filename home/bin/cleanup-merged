@@ -11,7 +11,7 @@ end
 
 # Build a set of patch-ids from recent commits on the default branch (past 3 days)
 def recent_patch_ids(base)
-  commits = `git log #{base} --since='3 days ago' --author=maskray --format=%H`.lines.map(&:strip)
+  commits = `git log #{base} --since='2 days ago' --author=maskray --format=%H`.lines.map(&:strip)
   patch_ids = {}
   commits.each do |commit|
     patch_id = `git show #{commit} | git patch-id --stable 2>/dev/null`.split.first
