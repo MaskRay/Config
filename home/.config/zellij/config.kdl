@@ -429,7 +429,13 @@ web_client {
 // Default: default
 // 
 // theme "dracula"
- 
+//
+// Set explicitly: with `theme` unset, 0.46 implicitly pairs "default" with the
+// built-in "default-light" and follows the host's dark/light report. Ghostty
+// reports the desktop color-scheme (light when it is unset), not its own
+// background, so the session switched to "default-light".
+theme "default"
+
 // Theme to use when the host terminal reports a dark color palette.
 // Requires `theme_light` to also be set; otherwise `theme` is used.
 // 

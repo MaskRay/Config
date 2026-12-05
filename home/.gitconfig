@@ -149,5 +149,3 @@
 	manyFiles = true
 [protocol]
 	version = 2
-[maintenance]
-	repo = /data/llvm
