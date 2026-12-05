@@ -1,0 +1,38 @@
+#!/bin/sh
+# For commits made by an agent (Claude Code or Antigravity), run clang-format
+# on the staged lines and restage the result, then hand control to the hook
+# the repository installs for itself.
+
+format_staged() {
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
+  [ -f "$top/.clang-format" ] || return 0
+  git rev-parse --verify -q HEAD >/dev/null || return 0
+  if [ -f "$top/clang/tools/clang-format/git-clang-format" ]; then
+    gcf="python3 $top/clang/tools/clang-format/git-clang-format"
+  elif command -v git-clang-format >/dev/null; then
+    gcf=git-clang-format
+  else
+    return 0
+  fi
+  diff=$($gcf --staged --diff 2>/dev/null)
+  case $diff in ''|*'did not modify'*|*'no modified files'*) return 0 ;; esac
+  files=$(printf '%s\n' "$diff" | sed -n 's|^+++ b/||p')
+  # A file with unstaged edits cannot be restaged without committing them.
+  if [ -n "$(git diff --name-only -- $files)" ]; then
+    echo "pre-commit: staged lines need clang-format, but these files have unstaged changes:" >&2
+    git diff --name-only -- $files >&2
+    printf '%s\n' "$diff" >&2
+    return 1
+  fi
+  # Exit status 1 means files were reformatted.
+  $gcf --staged -q >/dev/null; [ $? -le 1 ] || return 1
+  git add -- $files && echo "pre-commit: clang-format reformatted $(echo $files)" >&2
+}
+
+if [ -n "$CLAUDECODE" ] || [ -n "$ANTIGRAVITY_AGENT" ]; then
+  format_staged || exit 1
+fi
+
+common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || common_dir=.git
+[ -x "$common_dir/hooks/pre-commit" ] && exec "$common_dir/hooks/pre-commit" "$@"
+exit 0
