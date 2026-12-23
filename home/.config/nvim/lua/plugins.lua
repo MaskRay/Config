@@ -204,7 +204,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
       end, 'Toggle inlay hints')
     end
 
-    if client.supports_method 'textDocument/documentHighlight' then
+    if client:supports_method('textDocument/documentHighlight') then
       vim.api.nvim_create_autocmd({'CursorHold', 'CursorHoldI', 'CursorMoved', 'CursorMovedI'}, {
         group = vim.api.nvim_create_augroup('lsp_word_' .. bufnr, {clear = true}),
         buffer = bufnr,
@@ -276,10 +276,11 @@ vim.lsp.config('denols', {
 vim.lsp.config('ts_ls', {
   root_markers = {'package.json'},
 })
-vim.lsp.enable({'ccls', 'lua_ls', 'marksman', 'mlir_lsp_server', 'nimls', 'pyright', 'rust_analyzer', 'tblgen_lsp_server', 'denols', 'ts_ls'})
-
 require('mason').setup()
-require('mason-lspconfig').setup()
+require('mason-lspconfig').setup({
+  ensure_installed = { 'rust_analyzer' },
+})
+vim.lsp.enable({'ccls', 'lua_ls', 'marksman', 'mlir_lsp_server', 'nimls', 'pyright', 'rust_analyzer', 'tblgen_lsp_server', 'denols', 'ts_ls'})
 
 local func_colors = {
   '#e5b124', '#927754', '#eb992c', '#e2bf8f', '#d67c17',

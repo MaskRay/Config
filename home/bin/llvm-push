@@ -6,7 +6,7 @@ if [[ $1 == --now ]]; then
   shift
 fi
 branch=$(git branch --show-current)
-if [[ $(git log -1 --pretty=%B) =~ 'WIP|DO NOT|Claude-Session:' ]]; then
+if [[ $(git log -1 --pretty=%B) =~ 'WIP|DO NOT|Claude-Session:|indwurm' ]]; then
   echo wip, dont push
   exit 1
 fi
@@ -21,3 +21,9 @@ fi
 LLVM_GITHUB_TOKEN=$(gh auth token) python llvm/utils/git-llvm-push --upstream-remote origin --remote maskray $merge_opts
 #git push origin HEAD:main && git fetch origin main:main && git switch main || exit 1
 #[[ $branch != main ]] && git branch -D $branch
+
+# git-llvm-push leaves users/MaskRay/*-N on the fork after auto-merge; delete those whose PR merged.
+merged=(${(f)"$(gh pr list -R llvm/llvm-project --author @me --state merged --limit 100 --json headRefName -q '.[].headRefName')"})
+stale=(${(f)"$(git ls-remote --heads maskray 'users/MaskRay/*' | sed 's,.*refs/heads/,,')"})
+del=(${stale:*merged})
+(( $#del )) && git push maskray --delete $del
