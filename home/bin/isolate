@@ -21,7 +21,7 @@ args = %W[
   --setenv ISOLATE_ENV #{pwd}
 ]
 
-ro = %W[/usr /etc
+ro = %W[/usr /etc /opt
   #{home}/.ssh
   #{home}/Compiler
   #{home}/Config
