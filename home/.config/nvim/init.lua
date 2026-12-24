@@ -20,6 +20,21 @@ o.undodir = os.getenv('HOME') .. '/.cache/nvim/undo//'
 o.updatetime = 100
 o.timeoutlen = 300
 
+-- Zellij ignores OSC 52 reads, so the builtin provider blocks 10s per getreg('+'). Paste this instance's last yank instead.
+if vim.env.SSH_TTY and not (vim.env.WAYLAND_DISPLAY or vim.env.DISPLAY or vim.env.TMUX) then
+  local osc52, cache = require('vim.ui.clipboard.osc52'), {}
+  local copy, paste = {}, {}
+  for _, reg in ipairs({'+', '*'}) do
+    copy[reg] = function(lines, regtype)
+      cache[reg] = {lines, regtype}
+      osc52.copy(reg)(lines)
+    end
+    paste[reg] = function() return cache[reg] or 0 end
+  end
+  -- which-key's registers popup skips + and * only for this name.
+  vim.g.clipboard = {name = 'OSC 52', copy = copy, paste = paste}
+end
+
 if vim.g.neovide then
   vim.g.neovide_cursor_animation_length = 0
   vim.g.neovide_scroll_animation_length = 0
