@@ -249,16 +249,20 @@ keybinds clear-defaults=true {
     }
     tmux {
         bind "Ctrl space" { Write 0; SwitchToMode "normal"; }
+        bind "a" { GoToNextAttention; SwitchToMode "normal"; }
         bind "c" { NewTab; SwitchToMode "normal"; }
         bind "g" { SwitchToMode "locked"; }
         bind "h" { NewPane "down"; SwitchToMode "normal"; }
+        bind "i" { ToggleSessionCard; SwitchToMode "normal"; }
         bind "m" { SwitchToMode "move"; }
         bind "n" { SwitchToMode "resize"; }
         bind "o" { SwitchToMode "session"; }
         bind "p" { SwitchToMode "pane"; }
         bind "s" { SwitchToMode "scroll"; }
         bind "t" { SwitchToMode "tab"; }
+        bind "u" { MutePane; SwitchToMode "normal"; }
         bind "v" { NewPane "right"; SwitchToMode "normal"; }
+        bind "w" { WatchPane; SwitchToMode "normal"; }
     }
 }
 themes {
