@@ -26,11 +26,11 @@ ro = %W[/usr /etc /opt
   #{home}/Compiler
   #{home}/Config
   #{home}/Stable
-  #{home}/maskray.me
   #{home}/bin #{home}/.local #{home}/.gitconfig #{home}/.cargo]
 
 rw = %W[#{home}/.claude #{home}/.claude.json #{home}/.config #{home}/.local/share/claude
   #{home}/.gemini 
+  #{home}/maskray.me
   #{home}/.rustup #{home}/AgentConfig #{home}/llvm #{home}/Dev #{pwd}]
 
 # ro before rw: later mounts overlay earlier ones, so rw subtrees win

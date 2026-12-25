@@ -6,7 +6,7 @@ from ipdb import set_trace as bp
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('-b', '--build', default='/data/out/debug', help='build directory')
+    ap.add_argument('-b', '--build', help='build directory (default: /data/out/debugN for a file in /data/llvmN)')
     ap.add_argument('-d', '--debug', type=int, default=-1, help='rr record the specified command')
     ap.add_argument('-r', '--run', type=int, default=-1, help='run the specified command')
     ap.add_argument('--release', action='store_true', help='use /tmp/Rel as the build directory')
@@ -18,6 +18,11 @@ def main():
         args.run = args.debug
 
     home = os.path.expanduser('~')
+    if not args.build:
+        tree = re.match(r'/data/llvm(\d*)/', os.path.realpath(args.file))
+        args.build = f'/data/out/debug{tree[1] if tree else ""}'
+        if not args.release and not os.path.exists(args.build + '/bin/FileCheck'):
+            sys.exit(f'{args.build} is not built')  # PATH would supply other tools
     build_dir = '/tmp/Rel' if args.release else args.build
     os.environ["PATH"] = os.path.expanduser(build_dir + '/bin') + os.pathsep + os.environ['PATH']
     os.environ['LLVM_DISABLE_SYMBOLIZATION'] = '1'
