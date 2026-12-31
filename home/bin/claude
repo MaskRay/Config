@@ -1,2 +1,2 @@
 #!/bin/sh
-SHELL=/usr/bin/zsh CLAUDE_CODE_TMPDIR=/tmp/agent exec isolate ~/.local/bin/claude "$@"
+CLAUDE_CODE_SHELL=/usr/bin/bash CLAUDE_CODE_TMPDIR=/tmp/agent exec isolate ~/.local/bin/claude "$@"

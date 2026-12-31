@@ -60,7 +60,7 @@ elif [[ $1 == static-debug ]]; then
 elif [[ $1 == asan ]]; then
   cmake -Sllvm -B/tmp/out/asan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g' -DLLVM_USE_SANITIZER=Address -DLLVM_OPTIMIZE_SANITIZED_BUILDS=Off -DLLVM_ENABLE_PROJECTS='clang;lld;clang-tools-extra' -DLLVM_USE_SPLIT_DWARF=On
 elif [[ $1 == tsan ]]; then
-  cmake -Sllvm -B/tmp/out/tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Thread -DLLVM_ENABLE_PROJECTS='clang;lld'
+  cmake -Sllvm -B/data/out/tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g1' -DLLVM_USE_SANITIZER=Thread -DLLVM_ENABLE_PROJECTS='clang;lld'
 elif [[ $1 == ubsan ]]; then
   cmake -Sllvm -B/tmp/out/ubsan -DCMAKE_BUILD_TYPE=RelWithDebInfo ${LLVM} -DCMAKE_CXX_FLAGS_DEBUG='-g -fno-limit-debug-info' -DLLVM_USE_SANITIZER=Undefined -DLLVM_ENABLE_PROJECTS='clang;lld'
 elif [[ $1 == msan ]]; then
@@ -101,6 +101,12 @@ elif [[ $1 == coverage ]]; then
   # exact reader match, so it has to track the same tree as /data/out/rel's
   # llvm-profdata. Needs `ninja -C /data/out/stable profile` once.
   cmake -Sllvm -B/data/out/cov -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_ASSERTIONS=on ${LLVM} -DLLVM_BUILD_INSTRUMENTED_COVERAGE=on -DLLVM_PROFILE_FILE_PATTERN='/tmp/out/profraw/%4m.profraw' -DCMAKE_C_FLAGS='-fprofile-instr-generate -fprofile-continuous' -DCMAKE_CXX_FLAGS="--start-no-unused-arguments -Wa,--crel,--allow-experimental-crel --end-no-unused-arguments -fprofile-instr-generate -fprofile-continuous" -DLLVM_TARGETS_TO_BUILD=all -DLLVM_TABLEGEN=/data/out/rel/bin/llvm-tblgen -DCLANG_TABLEGEN=/data/out/rel/bin/clang-tblgen -DLLVM_ENABLE_PROJECTS='clang;lld' -DCMAKE_C_COMPILER=/data/out/stable/bin/clang -DCMAKE_CXX_COMPILER=/data/out/stable/bin/clang++
+
+elif [[ $1 == lamvil ]]; then
+  # lamvil silently passes files with options it does not support to clang, which --crel and -fno-unwind-tables would do
+  # for every file. Append -DCMAKE_CXX_FLAGS=-fno-clang to get errors instead.
+  lamvil=/data/code/compilers/lamvil/out/rel/bin
+  cmake -Sllvm -B/tmp/out/llvm-lamvil -DCMAKE_BUILD_TYPE=Release ${LLVM} -DCMAKE_C_COMPILER=$lamvil/lamvil -DCMAKE_CXX_COMPILER=$lamvil/lamvil++ -DCMAKE_ASM_COMPILER=$HOME/Stable/bin/clang -DCMAKE_CXX_FLAGS= -DCMAKE_DISABLE_PRECOMPILE_HEADERS=on -DLLVM_ENABLE_UNWIND_TABLES=on -DLLVM_ENABLE_ASSERTIONS=on -DLLVM_ENABLE_PROJECTS='clang;lld' -DCLANG_ENABLE_CIR=off -DLLVM_ENABLE_RUNTIMES= "${@:2}"
 
 elif [[ $1 == custom* ]]; then
   #rm -fr /tmp/out/$1
